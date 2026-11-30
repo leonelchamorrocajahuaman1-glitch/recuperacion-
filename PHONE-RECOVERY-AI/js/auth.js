@@ -426,12 +426,20 @@
     return s;
   }
 
-  function createSession() {
+  /* Deriva un nombre legible a partir del correo escrito. */
+  function nameFromEmail(email) {
+    var local = String(email || "").split("@")[0].replace(/[._\-]+/g, " ").trim();
+    if (!local) return "Operador";
+    return local.replace(/\b\w/g, function (c) { return c.toUpperCase(); }).slice(0, 24);
+  }
+
+  function createSession(email) {
     var now = Date.now();
+    var mail = String(email || DEMO_USER.email).trim().toLowerCase();
     var session = {
       token: uid("TKN"),
-      email: DEMO_USER.email,
-      name: DEMO_USER.name,
+      email: mail,
+      name: nameFromEmail(mail),
       role: DEMO_USER.role,
       createdAt: now,
       expiresAt: now + SESSION_TTL_MS
@@ -447,9 +455,10 @@
     go("index.html");
   }
 
-  /* Comprueba las credenciales SOLO contra los datos ficticios locales. */
+  /* Demo: se acepta cualquier correo con formato válido y cualquier clave no vacía.
+     La clave nunca se envía ni se guarda; solo se comprueba que no esté vacía. */
   function checkCredentials(email, password) {
-    return String(email).trim().toLowerCase() === DEMO_USER.email && String(password) === DEMO_USER.password;
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email).trim()) && String(password).length >= 1;
   }
 
   /* ---------- Cabecera común de las páginas protegidas ---------- */
@@ -565,19 +574,17 @@
     }
     function validatePass() {
       var v = pass.value;
-      if (!v) { setField(pass, false, "Introduce la clave."); return false; }
-      if (v.length < 6) { setField(pass, false, "La clave debe tener al menos 6 caracteres."); return false; }
+      if (!v) { setField(pass, false, "Introduce tu clave."); return false; }
       setField(pass, true);
       return true;
     }
 
     function updateMeter() {
-      var score = 0;
-      if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim())) score++;
-      if (pass.value.length >= 6) score++;
-      if (checkCredentials(email.value, pass.value)) score += 2;
-      meter.forEach(function (bar, i) { bar.classList.toggle("on", i < score + 1); });
-      secLabel.textContent = score >= 4 ? "Credenciales de demostración reconocidas" : "Entorno aislado · sin conexión a servidores";
+      var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim());
+      var passOk = pass.value.length >= 1;
+      var score = (emailOk ? 1 : 0) + (passOk ? 1 : 0);
+      meter.forEach(function (bar, i) { bar.classList.toggle("on", i < (score === 2 ? 5 : score * 2)); });
+      secLabel.textContent = emailOk && passOk ? "Listo para iniciar sesión" : "Entorno aislado · sin conexión a servidores";
     }
 
     function hideAlert() { alertBox.classList.remove("show"); }
@@ -601,7 +608,7 @@
       validatePass();
       updateMeter();
       hideAlert();
-      toast("Se cargaron las credenciales ficticias de demostración.", "info", "Credenciales demo");
+      toast("Se rellenaron unos datos de ejemplo. Puedes cambiarlos por cualquier correo.", "info", "Datos de ejemplo");
       submit.focus();
     });
 
@@ -610,19 +617,6 @@
       var okE = validateEmail();
       var okP = validatePass();
       if (!okE || !okP) {
-        form.classList.remove("shake");
-        void form.offsetWidth;
-        form.classList.add("shake");
-        return;
-      }
-      if (!checkCredentials(email.value, pass.value)) {
-        // Se registra solo el evento; nunca el correo ni la clave escritos.
-        addActivity("Intento de acceso rechazado (credenciales no reconocidas)", "danger");
-        alertText.textContent = "Credenciales no reconocidas. Este sistema solo acepta las credenciales ficticias de demostración indicadas abajo. No introduzcas contraseñas reales.";
-        alertBox.classList.add("show");
-        setField(pass, false, "Clave incorrecta.");
-        pass.value = "";
-        updateMeter();
         form.classList.remove("shake");
         void form.offsetWidth;
         form.classList.add("shake");
@@ -657,12 +651,12 @@
         setIcon(rings.querySelector(".auth-core [data-icon]"), "shield-check");
         title.textContent = "ACCESO CONCEDIDO";
 
-        var result = createSession();
-        addActivity("Inicio de sesión de demostración: " + DEMO_USER.name, "ok");
+        var result = createSession(email.value);
+        addActivity("Inicio de sesión de demostración: " + result.session.name, "ok");
         if (!result.persisted) {
           toast("El navegador bloquea el almacenamiento local; la sesión no se conservará entre páginas.", "warn");
         }
-        flash("Bienvenido al centro de recuperación, " + DEMO_USER.name + ".", "success", "Acceso concedido");
+        flash("Bienvenido al centro de recuperación, " + result.session.name + ".", "success", "Acceso concedido");
         // Espera la primera sincronización (máx. 3 s) antes de abrir el panel.
         var timeout = new Promise(function (r) { setTimeout(r, 3000); });
         Promise.race([syncing, timeout]).then(function () {

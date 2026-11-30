@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050c1a">
+  <title>PHONE RECOVERY AI — Resultados</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Orbitron:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="css/styles.css">
+  <noscript><style>body{opacity:1}</style></noscript>
+</head>
+<body data-page="results" data-protected="true">
+
+  <div class="demo-banner" role="note">
+    <span data-icon="alert"></span>
+    <span><strong>PHONE RECOVERY AI — MODO DEMOSTRACIÓN.</strong> Las credenciales, verificaciones y ubicaciones mostradas son ficticias. Este sistema no localiza dispositivos reales.</span>
+  </div>
+
+  <header class="app-header">
+    <a class="brand" href="dashboard.html" aria-label="PHONE RECOVERY AI — Panel">
+      <img src="assets/images/logo.svg" alt="" width="38" height="38">
+      <span class="brand-name">PHONE <span>RECOVERY AI</span><span class="brand-sub">CENTRO DE OPERACIONES · DEMO</span></span>
+    </a>
+    <button type="button" class="btn btn-ghost btn-icon menu-toggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="mainNav"><span data-icon="menu"></span></button>
+    <nav class="nav" id="mainNav" aria-label="Navegación principal">
+      <a class="nav-link" data-nav="dashboard" href="dashboard.html"><span data-icon="grid"></span>Panel</a>
+      <a class="nav-link" data-nav="recovery" href="recovery.html"><span data-icon="radar"></span>Nueva recuperación</a>
+      <a class="nav-link" data-nav="results" href="results.html"><span data-icon="pin"></span>Resultados</a>
+      <button type="button" class="nav-link" data-action="logout"><span data-icon="logout"></span>Cerrar sesión</button>
+    </nav>
+    <div class="header-tools">
+      <span class="header-clock" data-clock></span>
+      <div class="user-chip">
+        <span class="avatar" data-user-initials>OD</span>
+        <span class="user-meta"><strong data-user-name>Operador</strong><small>Sesión demo</small></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Sin resultados -->
+    <section class="glass panel" id="noResult" hidden>
+      <div class="empty-state">
+        <span data-icon="radar"></span>
+        <h2 class="display" style="font-size:16px;color:var(--text)">NO HAY RESULTADOS DISPONIBLES</h2>
+        <p id="noResultText">Todavía no se ha realizado ninguna simulación de recuperación.</p>
+        <div class="result-actions" style="margin:6px 0 0;justify-content:center">
+          <a class="btn btn-primary" href="recovery.html"><span data-icon="plus"></span>Nueva búsqueda</a>
+          <a class="btn btn-ghost" href="dashboard.html"><span data-icon="arrow-left"></span>Volver al panel</a>
+        </div>
+      </div>
+    </section>
+
+    <div id="resultView" hidden>
+      <section class="glass result-hero reveal">
+        <div class="result-badge"><span data-icon="target"></span></div>
+        <div>
+          <span class="badge badge-demo" style="margin-bottom:10px">Simulación · datos ficticios</span>
+          <h1 class="result-status">ESTADO: DISPOSITIVO LOCALIZADO (SIMULACIÓN)<small id="heroSub">—</small></h1>
+        </div>
+        <div class="result-id">ID DE SIMULACIÓN<strong id="resId">—</strong><span id="resDate">—</span></div>
+      </section>
+
+      <div class="result-actions reveal">
+        <a class="btn btn-primary" href="recovery.html" id="btnNew"><span data-icon="search"></span>NUEVA BÚSQUEDA</a>
+        <button type="button" class="btn" id="btnMap"><span data-icon="map"></span>VER MAPA</button>
+        <a class="btn btn-ghost" href="dashboard.html" id="btnBack"><span data-icon="arrow-left"></span>VOLVER AL PANEL</a>
+      </div>
+
+      <div class="results-grid">
+        <div class="dash-col">
+          <section class="glass panel reveal" aria-labelledby="detailTitle">
+            <div class="panel-head"><h2 class="panel-title" id="detailTitle"><span data-icon="phone"></span>Detalles del dispositivo</h2></div>
+            <dl class="data-list">
+              <div class="data-row"><span data-icon="tag"></span><dt>Marca y modelo</dt><dd id="resDevice">—</dd></div>
+              <div class="data-row"><span data-icon="user"></span><dt>Nombre</dt><dd id="resName">—</dd></div>
+              <div class="data-row"><span data-icon="hash"></span><dt>IMEI ficticio</dt><dd class="mono" id="resImei">—</dd></div>
+              <div class="data-row"><span data-icon="mail"></span><dt>Correo demo</dt><dd id="resEmail">—</dd></div>
+              <div class="data-row"><span data-icon="pin"></span><dt>Ubicación de demostración</dt><dd id="resLocation">—</dd></div>
+              <div class="data-row"><span data-icon="crosshair"></span><dt>Coordenadas</dt><dd class="mono" id="resCoords">—</dd></div>
+              <div class="data-row"><span data-icon="target"></span><dt>Precisión simulada</dt><dd id="resAccuracy">—</dd></div>
+              <div class="data-row"><span data-icon="clock"></span><dt>Última conexión ficticia</dt><dd id="resLastSeen">—</dd></div>
+            </dl>
+
+            <div class="metrics">
+              <div class="metric">
+                <div class="metric-label">Batería simulada</div>
+                <div class="battery" id="batteryBox"><div class="battery-level" id="batteryLevel"></div></div>
+                <div class="metric-value" id="resBattery">—</div>
+                <div class="metric-sub" id="resBatteryState">—</div>
+              </div>
+              <div class="metric">
+                <div class="metric-label">Señal simulada</div>
+                <div class="signal-bars" id="signalBars"><i></i><i></i><i></i><i></i></div>
+                <div class="metric-value" id="resSignal">—</div>
+                <div class="metric-sub" id="resSignalDbm">—</div>
+              </div>
+              <div class="metric">
+                <div class="metric-label">Red ficticia</div>
+                <div class="conn-icon"><span data-icon="wifi"></span></div>
+                <div class="metric-value" id="resNetwork">—</div>
+                <div class="metric-sub" id="resOperator">—</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="glass panel reveal" aria-labelledby="timelineTitle">
+            <div class="panel-head"><h2 class="panel-title" id="timelineTitle"><span data-icon="terminal"></span>Registro del proceso</h2></div>
+            <ul class="timeline" id="timeline"></ul>
+          </section>
+        </div>
+
+        <section class="glass panel map-panel reveal" id="mapSection" aria-labelledby="mapTitle">
+          <div class="panel-head">
+            <h2 class="panel-title" id="mapTitle"><span data-icon="map"></span>Mapa de ubicación</h2>
+            <div class="panel-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="btnCopy"><span data-icon="copy"></span>Copiar coordenadas</button>
+            </div>
+          </div>
+          <div class="map-shell" id="mapShell">
+            <div id="map" role="region" aria-label="Mapa con ubicación de demostración"></div>
+            <div class="map-fallback" id="mapFallback" hidden>
+              <div>
+                <span data-icon="map" style="width:40px;height:40px;margin:0 auto 10px;color:var(--cyan)"></span>
+                <p>No se pudo cargar la librería de mapas (se requiere conexión a Internet para Leaflet y OpenStreetMap).</p>
+                <p class="mono text-cyan" id="fallbackCoords" style="margin-top:8px"></p>
+              </div>
+            </div>
+            <div class="map-disclaimer"><span data-icon="alert"></span>UBICACIÓN SIMULADA — no corresponde a la ubicación real de ningún teléfono.</div>
+            <div class="map-hud" id="mapHud">—</div>
+            <div class="map-tools">
+              <button type="button" class="btn btn-sm btn-icon map-close" id="btnMapClose" aria-label="Cerrar mapa ampliado"><span data-icon="x"></span></button>
+              <button type="button" class="btn btn-sm btn-icon" id="btnRecenter" aria-label="Centrar en la ubicación" title="Centrar"><span data-icon="crosshair"></span></button>
+              <button type="button" class="btn btn-sm btn-icon" id="btnExpand" aria-label="Ampliar mapa" title="Ampliar"><span data-icon="maximize"></span></button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    PHONE RECOVERY AI — MODO DEMOSTRACIÓN · Proyecto académico. Mapa © colaboradores de OpenStreetMap. La ubicación mostrada es ficticia.
+  </footer>
+
+  <div class="toast-stack" id="toastStack"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="js/auth.js"></script>
+  <script src="js/results.js"></script>
+</body>
+</html>

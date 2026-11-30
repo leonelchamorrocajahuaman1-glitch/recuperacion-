@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050c1a">
+  <title>PHONE RECOVERY AI — Nueva recuperación</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Orbitron:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <noscript><style>body{opacity:1}</style></noscript>
+</head>
+<body data-page="recovery" data-protected="true">
+
+  <div class="demo-banner" role="note">
+    <span data-icon="alert"></span>
+    <span><strong>PHONE RECOVERY AI — MODO DEMOSTRACIÓN.</strong> Las credenciales, verificaciones y ubicaciones mostradas son ficticias. Este sistema no localiza dispositivos reales.</span>
+  </div>
+
+  <header class="app-header">
+    <a class="brand" href="dashboard.html" aria-label="PHONE RECOVERY AI — Panel">
+      <img src="assets/images/logo.svg" alt="" width="38" height="38">
+      <span class="brand-name">PHONE <span>RECOVERY AI</span><span class="brand-sub">CENTRO DE OPERACIONES · DEMO</span></span>
+    </a>
+    <button type="button" class="btn btn-ghost btn-icon menu-toggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="mainNav"><span data-icon="menu"></span></button>
+    <nav class="nav" id="mainNav" aria-label="Navegación principal">
+      <a class="nav-link" data-nav="dashboard" href="dashboard.html"><span data-icon="grid"></span>Panel</a>
+      <a class="nav-link" data-nav="recovery" href="recovery.html"><span data-icon="radar"></span>Nueva recuperación</a>
+      <a class="nav-link" data-nav="results" href="results.html"><span data-icon="pin"></span>Resultados</a>
+      <button type="button" class="nav-link" data-action="logout"><span data-icon="logout"></span>Cerrar sesión</button>
+    </nav>
+    <div class="header-tools">
+      <span class="header-clock" data-clock></span>
+      <div class="user-chip">
+        <span class="avatar" data-user-initials>OD</span>
+        <span class="user-meta"><strong data-user-name>Operador</strong><small>Sesión demo</small></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head reveal">
+      <div>
+        <span class="eyebrow"><span data-icon="radar"></span> Protocolo de recuperación simulado</span>
+        <h1 class="page-title">NUEVA RECUPERACIÓN</h1>
+        <p class="page-sub">Completa los datos ficticios del dispositivo. La verificación se realiza localmente en tu navegador y nada se envía a ningún servidor.</p>
+      </div>
+      <a class="btn btn-ghost" href="dashboard.html"><span data-icon="arrow-left"></span>Volver al panel</a>
+    </div>
+
+    <div class="recovery-grid">
+      <section class="glass hud panel reveal" aria-labelledby="formTitle">
+        <div class="panel-head">
+          <h2 class="panel-title" id="formTitle"><span data-icon="phone"></span>Datos del dispositivo</h2>
+          <div class="panel-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="fillSample"><span data-icon="zap"></span>Datos demo</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="clearForm"><span data-icon="eraser"></span>Limpiar</button>
+          </div>
+        </div>
+
+        <div class="privacy-note">
+          <span data-icon="lock"></span>
+          <span>Usa <strong>únicamente datos de prueba</strong>. No escribas correos, contraseñas ni IMEI reales. La clave ficticia nunca se guarda: solo se comprueba su formato.</span>
+        </div>
+
+        <form class="recovery-form" id="recoveryForm" novalidate autocomplete="off">
+          <div class="form-grid">
+            <div class="field">
+              <label class="field-label" for="brand">Marca del teléfono <span class="req">*</span></label>
+              <div class="input-wrap">
+                <span data-icon="tag"></span>
+                <select class="select" id="brand" name="brand" required>
+                  <option value="">Selecciona una marca</option>
+                </select>
+              </div>
+              <div class="field-error"><span data-icon="alert"></span><span>Selecciona una marca.</span></div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="model">Modelo del teléfono <span class="req">*</span></label>
+              <div class="input-wrap">
+                <span data-icon="phone"></span>
+                <input class="input" type="text" id="model" name="model" list="modelList" placeholder="Ej.: Galaxy S24" maxlength="40" required>
+                <span class="field-status" data-icon="check"></span>
+                <datalist id="modelList"></datalist>
+              </div>
+              <div class="field-error"><span data-icon="alert"></span><span>Introduce el modelo.</span></div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="deviceName">Nombre del dispositivo <span class="req">*</span></label>
+              <div class="input-wrap">
+                <span data-icon="user"></span>
+                <input class="input" type="text" id="deviceName" name="deviceName" placeholder="Ej.: Teléfono de prueba" maxlength="30" required>
+                <span class="field-status" data-icon="check"></span>
+              </div>
+              <div class="field-error"><span data-icon="alert"></span><span>Introduce un nombre.</span></div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="imei">IMEI ficticio <span class="req">*</span> <span class="text-muted mono counter" id="imeiCount">0/15</span></label>
+              <div class="input-wrap has-action">
+                <span data-icon="hash"></span>
+                <input class="input mono" type="text" id="imei" name="imei" inputmode="numeric" placeholder="15 dígitos" maxlength="15" required>
+                <span class="field-status" data-icon="check"></span>
+                <button type="button" class="input-action" id="genImei" aria-label="Generar IMEI ficticio" title="Generar IMEI ficticio"><span data-icon="shuffle"></span></button>
+              </div>
+              <div class="field-error"><span data-icon="alert"></span><span>IMEI no válido.</span></div>
+              <span class="field-hint">15 dígitos con dígito de control (Luhn). Usa el botón para generar uno de prueba.</span>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="demoEmail">Correo de demostración asociado <span class="req">*</span></label>
+              <div class="input-wrap">
+                <span data-icon="mail"></span>
+                <input class="input" type="email" id="demoEmail" name="demoEmail" placeholder="usuario@demo.pra" spellcheck="false" inputmode="email" required>
+                <span class="field-status" data-icon="check"></span>
+              </div>
+              <div class="field-error"><span data-icon="alert"></span><span>Correo no válido.</span></div>
+              <span class="field-hint">Dominios de prueba permitidos: <span class="mono">@demo.pra</span>, <span class="mono">@phonerecovery.ai</span>, <span class="mono">@example.com</span></span>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="demoKey">Contraseña anterior (clave ficticia) <span class="req">*</span></label>
+              <div class="input-wrap has-action">
+                <span data-icon="key"></span>
+                <input class="input mono" type="password" id="demoKey" name="demoKey" placeholder="DEMO-1234" maxlength="13" autocomplete="off" required>
+                <span class="field-status" data-icon="check"></span>
+                <button type="button" class="input-action" id="toggleKey" aria-label="Mostrar clave"><span data-icon="eye"></span></button>
+              </div>
+              <div class="field-error"><span data-icon="alert"></span><span>Clave ficticia no válida.</span></div>
+              <span class="field-hint">Formato obligatorio de prueba: <span class="mono">DEMO-</span> seguido de 4 a 8 dígitos.</span>
+            </div>
+
+            <div class="field span-2">
+              <label class="checkbox"><input type="checkbox" id="saveDevice" checked> Registrar este dispositivo en el panel</label>
+            </div>
+          </div>
+
+          <div class="form-footer">
+            <span class="text-muted" id="formProgressText">0 de 6 campos válidos</span>
+            <div class="btn-group">
+              <button type="submit" class="btn btn-primary btn-lg" id="searchBtn"><span data-icon="search"></span>BUSCAR DISPOSITIVO</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <aside class="side-panel">
+        <section class="glass panel reveal" aria-labelledby="previewTitle">
+          <div class="panel-head"><h2 class="panel-title" id="previewTitle"><span data-icon="target"></span>Vista previa</h2><span class="badge badge-demo">Demo</span></div>
+          <div class="phone-preview" aria-hidden="true">
+            <div class="scan-bar"></div>
+            <div class="phone-screen">
+              <span data-icon="phone"></span>
+              <strong id="pvName">SIN NOMBRE</strong>
+              <small id="pvModel">Marca · Modelo</small>
+              <small class="mono" id="pvImei">IMEI ···············</small>
+            </div>
+          </div>
+          <ul class="checklist" id="checklist">
+            <li data-check="brand"><span data-icon="check"></span>Marca seleccionada</li>
+            <li data-check="model"><span data-icon="check"></span>Modelo identificado</li>
+            <li data-check="deviceName"><span data-icon="check"></span>Nombre asignado</li>
+            <li data-check="imei"><span data-icon="check"></span>IMEI ficticio válido</li>
+            <li data-check="demoEmail"><span data-icon="check"></span>Correo de prueba válido</li>
+            <li data-check="demoKey"><span data-icon="check"></span>Clave ficticia con formato correcto</li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    PHONE RECOVERY AI — MODO DEMOSTRACIÓN · Proyecto académico. Ningún dato sale de este navegador.
+  </footer>
+
+  <!-- Overlay de simulación -->
+  <div class="overlay" id="simOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="simTitle">
+    <div class="glass hud sim-box" id="simBox">
+      <div class="sim-visual">
+        <div class="radar" aria-hidden="true">
+          <div class="radar-sweep"></div>
+          <span class="radar-blip"></span>
+          <span class="radar-blip"></span>
+          <span class="radar-blip"></span>
+        </div>
+        <div>
+          <div class="sim-percent" id="simPercent">0%</div>
+          <dl class="sim-coords">
+            <dt>LAT</dt><dd id="simLat">--.------</dd>
+            <dt>LNG</dt><dd id="simLng">--.------</dd>
+            <dt>SAT</dt><dd id="simSat">0 / 24</dd>
+          </dl>
+        </div>
+      </div>
+      <div class="sim-main">
+        <div>
+          <span class="badge badge-demo">Simulación</span>
+          <h2 class="sim-title" id="simTitle" style="margin-top:10px">ESCANEO EN CURSO</h2>
+          <p class="sim-current" id="simCurrent" aria-live="polite">Preparando…</p>
+        </div>
+        <div class="progress"><div class="progress-bar" id="simProgress"></div></div>
+        <ul class="step-list sim-stages" id="simStages"></ul>
+        <div class="terminal" id="simTerminal" aria-label="Registro de la simulación"></div>
+        <div class="sim-actions">
+          <button type="button" class="btn btn-ghost" id="simCancel"><span data-icon="x"></span>Cancelar</button>
+          <button type="button" class="btn btn-primary" id="simResults" hidden><span data-icon="pin"></span>VER RESULTADOS</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+  <script src="js/auth.js"></script>
+  <script src="js/simulation.js"></script>
+  <script src="js/recovery.js"></script>
+</body>
+</html>

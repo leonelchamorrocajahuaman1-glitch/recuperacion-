@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="PHONE RECOVERY AI — Plataforma académica que simula la recuperación de teléfonos. Modo demostración.">
+  <meta name="theme-color" content="#050c1a">
+  <title>PHONE RECOVERY AI — Acceso</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Orbitron:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <noscript><style>body{opacity:1}</style></noscript>
+</head>
+<body data-page="login">
+
+  <div class="demo-banner" role="note">
+    <span data-icon="alert"></span>
+    <span><strong>PHONE RECOVERY AI — MODO DEMOSTRACIÓN.</strong> Las credenciales, verificaciones y ubicaciones mostradas son ficticias. Este sistema no localiza dispositivos reales.</span>
+  </div>
+
+  <main class="login-wrap">
+    <!-- Presentación -->
+    <section class="login-hero reveal" aria-labelledby="appTitle">
+      <div class="login-logo">
+        <img src="assets/images/logo.svg" alt="" width="78" height="78">
+        <h1 id="appTitle">PHONE<br><span>RECOVERY AI</span></h1>
+      </div>
+      <p class="login-tagline">Centro de operaciones simulado para la recuperación y localización de dispositivos móviles. Plataforma de demostración académica.</p>
+
+      <ul class="feature-list">
+        <li><span data-icon="radar"></span>Escaneo simulado por etapas</li>
+        <li><span data-icon="map"></span>Mapa interactivo OpenStreetMap</li>
+        <li><span data-icon="history"></span>Historial de simulaciones</li>
+        <li><span data-icon="lock"></span>Datos 100 % locales y ficticios</li>
+      </ul>
+
+      <div class="login-hero-visual" aria-hidden="true">
+        <div class="radar">
+          <div class="radar-sweep"></div>
+          <span class="radar-blip"></span>
+          <span class="radar-blip"></span>
+          <span class="radar-blip"></span>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><strong>6</strong>ETAPAS DE ESCANEO</div>
+          <div class="hero-stat"><strong>0</strong>DATOS ENVIADOS A SERVIDORES</div>
+          <div class="hero-stat"><strong>DEMO</strong>MODO DE OPERACIÓN</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tarjeta de acceso -->
+    <section class="glass hud login-card reveal" aria-labelledby="loginTitle">
+      <div class="scan-line" aria-hidden="true"></div>
+      <h2 id="loginTitle">INICIAR SESIÓN</h2>
+      <p class="card-sub">Acceso al centro de recuperación con credenciales de demostración.</p>
+
+      <div class="security-indicator" aria-live="polite">
+        <div class="sec-icon"><span data-icon="shield-check"></span></div>
+        <div class="sec-body">
+          <strong>CANAL SEGURO · SANDBOX LOCAL</strong>
+          <small id="secLabel">Entorno aislado · sin conexión a servidores</small>
+          <div class="sec-meter" id="secMeter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+
+      <form class="login-form" id="loginForm" novalidate autocomplete="off">
+        <div class="form-alert" id="loginAlert" role="alert">
+          <span data-icon="alert"></span>
+          <span id="loginAlertText"></span>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="loginEmail">Correo de demostración <span class="req">*</span></label>
+          <div class="input-wrap">
+            <span data-icon="mail"></span>
+            <input class="input" type="email" id="loginEmail" name="demoEmail" placeholder="demo@phonerecovery.ai" autocomplete="off" spellcheck="false" inputmode="email" required>
+            <span class="field-status" data-icon="check"></span>
+          </div>
+          <div class="field-error"><span data-icon="alert"></span><span>Introduce el correo de demostración.</span></div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="loginPassword">Clave de demostración <span class="req">*</span></label>
+          <div class="input-wrap has-action">
+            <span data-icon="key"></span>
+            <input class="input" type="password" id="loginPassword" name="demoKey" placeholder="Clave ficticia" autocomplete="off" required>
+            <span class="field-status" data-icon="check"></span>
+            <button type="button" class="input-action" id="togglePassword" aria-label="Mostrar clave"><span data-icon="eye"></span></button>
+          </div>
+          <div class="field-error"><span data-icon="alert"></span><span>Introduce la clave de demostración.</span></div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block" id="loginSubmit">
+          <span data-icon="fingerprint"></span> INICIAR SESIÓN
+        </button>
+
+        <div class="divider">o</div>
+
+        <button type="button" class="btn btn-ghost btn-block" id="fillDemo">
+          <span data-icon="zap"></span> Usar credenciales de demostración
+        </button>
+      </form>
+
+      <div class="demo-creds">
+        <div class="demo-creds-title"><span data-icon="info"></span> Credenciales ficticias</div>
+        <dl>
+          <dt>Correo</dt><dd>demo@phonerecovery.ai</dd>
+          <dt>Clave</dt><dd>DEMO-2026</dd>
+        </dl>
+        <p>No escribas contraseñas reales de Google, Apple ni de ningún otro servicio. Este sistema solo acepta estas credenciales de prueba y no envía datos a ningún servidor.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Animación de autenticación -->
+  <div class="overlay" id="authOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="glass hud auth-box">
+      <div class="auth-rings" aria-hidden="true">
+        <span></span><span></span><span></span>
+        <div class="auth-core"><span data-icon="fingerprint"></span></div>
+      </div>
+      <div class="auth-title display" id="authTitle">AUTENTICANDO…</div>
+      <ul class="step-list">
+        <li><span class="step-mark"><span data-icon="check"></span></span>Verificando credenciales ficticias</li>
+        <li><span class="step-mark"><span data-icon="check"></span></span>Generando token de sesión local</li>
+        <li><span class="step-mark"><span data-icon="check"></span></span>Cargando entorno de demostración</li>
+        <li><span class="step-mark"><span data-icon="check"></span></span>Abriendo centro de operaciones</li>
+      </ul>
+      <div class="progress"><div class="progress-bar" id="authProgress"></div></div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+  <script src="js/auth.js"></script>
+</body>
+</html>

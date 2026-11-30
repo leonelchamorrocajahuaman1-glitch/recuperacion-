@@ -310,6 +310,7 @@
     var item = { id: uid("ACT"), text: text, tone: tone || "info", at: Date.now() };
     list.unshift(item);
     store.set(KEYS.activity, list.slice(0, MAX_ACTIVITY));
+    if (PRA.db) PRA.db.api.insertActivity(item);
     return item;
   }
 
@@ -350,20 +351,54 @@
 
   function seedDemoData(force) {
     if (!force && store.get(KEYS.seeded, false)) return;
-    store.set(KEYS.devices, demoDevices());
-    store.set(KEYS.history, demoHistory());
-    store.set(KEYS.activity, [
-      { id: uid("ACT"), text: "Datos de demostración precargados en el navegador", tone: "info", at: Date.now() - 120000 },
+    var devices = demoDevices();
+    var history = demoHistory();
+    var activity = [
+      { id: uid("ACT"), text: "Datos de demostración restaurados", tone: "info", at: Date.now() },
       { id: uid("ACT"), text: "Simulación SIM-DEMO3 completada · Redmi Aula 3", tone: "ok", at: Date.now() - 95 * 60000 }
-    ]);
+    ];
+    store.set(KEYS.devices, devices);
+    store.set(KEYS.history, history);
+    store.set(KEYS.activity, activity);
     store.set(KEYS.seeded, true);
+    // Restaurar también en la base de datos (solo si se pidió explícitamente).
+    if (force && PRA.db && PRA.db.enabled) return PRA.db.api.resetDemo(devices, history, activity);
+  }
+
+  /* Compara dos listas por id y devuelve lo nuevo/cambiado y lo eliminado. */
+  function diffById(oldList, newList) {
+    var oldMap = {};
+    oldList.forEach(function (x) { oldMap[x.id] = JSON.stringify(x); });
+    var seen = {};
+    var changed = newList.filter(function (x) {
+      seen[x.id] = true;
+      return oldMap[x.id] !== JSON.stringify(x);
+    });
+    var removed = oldList.filter(function (x) { return !seen[x.id]; }).map(function (x) { return x.id; });
+    return { changed: changed, removed: removed };
   }
 
   var data = {
     getDevices: function () { return store.get(KEYS.devices, []); },
-    saveDevices: function (list) { store.set(KEYS.devices, list); },
+    /* Guarda en caché local y envía a la base de datos solo las diferencias. */
+    saveDevices: function (list) {
+      var diff = diffById(data.getDevices(), list);
+      store.set(KEYS.devices, list);
+      if (!PRA.db) return;
+      diff.removed.forEach(function (id) { PRA.db.api.deleteDevice(id); });
+      PRA.db.api.upsertDevices(diff.changed);
+    },
     getHistory: function () { return store.get(KEYS.history, []); },
-    saveHistory: function (list) { store.set(KEYS.history, list.slice(0, MAX_HISTORY)); },
+    saveHistory: function (list) {
+      // El diff se hace antes de recortar: recortar la caché no borra nada de la base de datos.
+      var diff = diffById(data.getHistory(), list);
+      list = list.slice(0, MAX_HISTORY);
+      store.set(KEYS.history, list);
+      if (!PRA.db) return;
+      if (!list.length && diff.removed.length) PRA.db.api.clearSimulations();
+      else diff.removed.forEach(function (id) { PRA.db.api.deleteSimulation(id); });
+      diff.changed.forEach(function (h) { PRA.db.api.insertSimulation(h); });
+    },
     addHistory: function (entry) {
       var list = data.getHistory();
       list.unshift(entry);
@@ -374,7 +409,11 @@
     },
     getActivity: function () { return store.get(KEYS.activity, []); },
     addActivity: addActivity,
-    reset: function () { seedDemoData(true); }
+    clearActivity: function () {
+      store.set(KEYS.activity, []);
+      if (PRA.db) PRA.db.api.clearActivity();
+    },
+    reset: function () { return Promise.resolve(seedDemoData(true)); }
   };
 
   /* ---------- Sesión de demostración ---------- */
@@ -577,6 +616,8 @@
         return;
       }
       if (!checkCredentials(email.value, pass.value)) {
+        // Se registra solo el evento; nunca el correo ni la clave escritos.
+        addActivity("Intento de acceso rechazado (credenciales no reconocidas)", "danger");
         alertText.textContent = "Credenciales no reconocidas. Este sistema solo acepta las credenciales ficticias de demostración indicadas abajo. No introduzcas contraseñas reales.";
         alertBox.classList.add("show");
         setField(pass, false, "Clave de demostración incorrecta.");
@@ -598,6 +639,8 @@
       var title = document.getElementById("authTitle");
       submit.classList.add("is-loading");
       overlay.hidden = false;
+      // Descarga los datos de la base de datos mientras dura la animación.
+      var syncing = PRA.db && PRA.db.enabled ? PRA.db.pull() : Promise.resolve();
       var i = 0;
       var stepTime = 650;
 
@@ -614,14 +657,18 @@
         setIcon(rings.querySelector(".auth-core [data-icon]"), "shield-check");
         title.textContent = "ACCESO CONCEDIDO";
 
-        if (!store.get(KEYS.seeded, false)) seedDemoData(false);
         var result = createSession();
         addActivity("Inicio de sesión de demostración: " + DEMO_USER.name, "ok");
         if (!result.persisted) {
           toast("El navegador bloquea el almacenamiento local; la sesión no se conservará entre páginas.", "warn");
         }
         flash("Bienvenido al centro de recuperación, " + DEMO_USER.name + ".", "success", "Acceso concedido");
-        setTimeout(function () { go("dashboard.html"); }, 700);
+        // Espera la primera sincronización (máx. 3 s) antes de abrir el panel.
+        var timeout = new Promise(function (r) { setTimeout(r, 3000); });
+        Promise.race([syncing, timeout]).then(function () {
+          if (!store.get(KEYS.seeded, false)) seedDemoData(false);
+          setTimeout(function () { go("dashboard.html"); }, 300);
+        });
       }
       next();
     }
@@ -651,8 +698,14 @@
         window.location.replace("index.html");
         return;
       }
-      if (!store.get(KEYS.seeded, false)) seedDemoData(false);
       initHeader(s);
+      if (PRA.db && PRA.db.enabled) {
+        PRA.db.pull().then(function (ok) {
+          if (!ok && !store.get(KEYS.seeded, false)) { seedDemoData(false); document.dispatchEvent(new CustomEvent("pra:synced")); }
+        });
+      } else if (!store.get(KEYS.seeded, false)) {
+        seedDemoData(false);
+      }
     }
 
     consumeFlash();

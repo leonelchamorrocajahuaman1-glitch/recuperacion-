@@ -131,10 +131,11 @@
           </div>
           <ul class="status-list" id="statusList">
             <li class="status-item" data-module="engine"><span data-icon="cpu"></span><span class="status-name">Motor de simulación<small>v2.6 · local</small></span><span class="badge badge-ok">Online</span></li>
-            <li class="status-item" data-module="db"><span data-icon="database"></span><span class="status-name">Base de datos demo<small>localStorage</small></span><span class="badge badge-ok">Online</span></li>
+            <li class="status-item" data-module="db"><span data-icon="database"></span><span class="status-name">Base de datos Supabase<small id="dbInfo">PostgreSQL · conectando…</small></span><span class="badge badge-warn" id="dbBadge">Conectando</span></li>
             <li class="status-item" data-module="gps"><span data-icon="satellite"></span><span class="status-name">Módulo GPS simulado<small id="satInfo">12 satélites ficticios</small></span><span class="badge badge-ok">Online</span></li>
             <li class="status-item" data-module="map"><span data-icon="globe"></span><span class="status-name">Cartografía OpenStreetMap<small>Leaflet 1.9</small></span><span class="badge badge-ok">Online</span></li>
-            <li class="status-item" data-module="net"><span data-icon="shield"></span><span class="status-name">Conexión a servidores externos<small>deshabilitada por diseño</small></span><span class="badge badge-demo">Aislado</span></li>
+            <li class="status-item" data-module="net"><span data-icon="shield"></span><span class="status-name">Rastreo de teléfonos reales<small>deshabilitado por diseño</small></span><span class="badge badge-demo">Aislado</span></li>
+            <li class="status-item" data-module="sync"><span data-icon="refresh"></span><span class="status-name">Sincronización<small id="syncInfo">—</small></span><button type="button" class="btn btn-ghost btn-sm" id="syncNow"><span data-icon="refresh"></span>Sincronizar</button></li>
           </ul>
           <div class="meter" aria-label="Recursos simulados">
             <div class="meter-row"><span>CPU</span><div class="meter-track"><div class="meter-fill" id="meterCpu"></div></div><span class="val" id="valCpu">0%</span></div>
@@ -163,7 +164,9 @@
   </footer>
 
   <div class="toast-stack" id="toastStack"></div>
+  <script src="js/config.js"></script>
   <script src="js/auth.js"></script>
+  <script src="js/db.js"></script>
   <script src="js/dashboard.js"></script>
 </body>
 </html>

@@ -16,6 +16,17 @@
     var history = PRA.data.getHistory();
     var result = requested ? PRA.data.findHistory(requested) : history[0] || null;
 
+    // Si no está en la caché local, se espera a la base de datos.
+    if (!result && PRA.db && PRA.db.enabled) {
+      PRA.db.whenSynced().then(function () {
+        var h = PRA.data.getHistory();
+        render(requested ? PRA.data.findHistory(requested) : h[0] || null);
+      });
+      return;
+    }
+    render(result);
+
+    function render(result) {
     if (!result) {
       $("noResult").hidden = false;
       if (requested) {
@@ -202,5 +213,6 @@
     });
 
     initMap();
+    }
   });
 })();

@@ -37,6 +37,25 @@ El botón **«Usar credenciales de demostración»** las rellena automáticament
 4. **Simulación**: 6 etapas animadas (inicialización → verificación → base de datos demo → GPS simulado → procesamiento → dispositivo localizado) con barra de progreso, radar y terminal de mensajes. Se puede cancelar.
 5. **Resultados** (`results.html`): estado, datos del dispositivo, batería, señal y última conexión simuladas, y mapa interactivo con marcador, círculo de precisión y animación de señal GPS sobre un punto fijo en Huánuco, Perú.
 
+## Base de datos (Supabase)
+
+Todo lo que se registra en la aplicación se guarda en una base de datos **PostgreSQL en Supabase** (proyecto `phone-recovery-ai`, región São Paulo):
+
+| Tabla | Qué guarda |
+|-------|-----------|
+| `pra_devices` | Dispositivos registrados (marca, modelo, nombre, IMEI ficticio, correo demo, estado) |
+| `pra_simulations` | Historial de simulaciones con todos sus resultados (ubicación demo, batería, señal, etc.) |
+| `pra_activity` | Panel de actividad: inicios/cierres de sesión, búsquedas, intentos de acceso rechazados, borrados… |
+
+- **No se guardan contraseñas**: ni la clave de inicio de sesión ni la «contraseña anterior» del formulario. Tampoco se guarda lo que se escribe en un intento de acceso fallido; solo que ocurrió.
+- La base de datos valida los datos: solo acepta IMEI de 15 dígitos y correos de los dominios de prueba.
+- El navegador guarda una copia en `localStorage`: la interfaz carga al instante y, si no hay conexión, los cambios quedan en cola y se envían al reconectar.
+- El panel muestra el estado de la base de datos y un botón **Sincronizar**; además se actualiza solo cada 30 s.
+- La conexión se configura en `js/config.js` (URL y clave *publishable*, que es pública por diseño). El esquema está en `database/schema.sql`.
+- Los datos se comparten entre todos los que usen la demo, porque todos entran con la misma cuenta ficticia.
+
+Para ver los datos: [Supabase](https://supabase.com/dashboard/project/ravpqgkcoomqjkoeoxjq/editor) → *Table Editor*.
+
 ## Reglas de validación del formulario
 
 | Campo | Regla |
@@ -50,7 +69,7 @@ El botón **«Usar credenciales de demostración»** las rellena automáticament
 
 ## Privacidad y alcance
 
-- No hay servidor ni backend: todo se ejecuta y se guarda en el navegador (`localStorage`).
+- Los datos ficticios se guardan en Supabase (ver arriba) con copia local en el navegador.
 - No se solicitan ni se aceptan contraseñas reales de Gmail, Google, Apple ni de otros servicios.
 - No se rastrea ningún teléfono ni se accede a cuentas externas.
 - La ubicación es **siempre** el mismo punto de demostración en Huánuco, Perú; el mapa indica claramente que es simulada.
@@ -67,11 +86,15 @@ PHONE-RECOVERY-AI/
 ├── css/
 │   └── styles.css      # Estilos (tokens, glassmorphism, animaciones, responsive)
 ├── js/
+│   ├── config.js       # URL y clave pública de Supabase
+│   ├── db.js           # Sincronización con la base de datos (API REST, cola sin conexión)
 │   ├── auth.js         # Núcleo: sesión demo, almacenamiento, iconos, notificaciones, transiciones, datos precargados
 │   ├── dashboard.js    # Lógica del panel
 │   ├── recovery.js     # Validación del formulario e IMEI ficticio
 │   ├── simulation.js   # Motor de la simulación por etapas
 │   └── results.js      # Pantalla de resultados y mapa Leaflet
+├── database/
+│   └── schema.sql      # Tablas, restricciones y políticas RLS
 └── assets/
     ├── images/logo.svg
     └── icons/favicon.svg
@@ -79,4 +102,4 @@ PHONE-RECOVERY-AI/
 
 ## Tecnologías
 
-HTML5 · CSS3 · JavaScript Vanilla · [Leaflet 1.9.4](https://leafletjs.com/) · [OpenStreetMap](https://www.openstreetmap.org/)
+HTML5 · CSS3 · JavaScript Vanilla · Supabase (PostgreSQL) · [Leaflet 1.9.4](https://leafletjs.com/) · [OpenStreetMap](https://www.openstreetmap.org/)

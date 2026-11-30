@@ -36,7 +36,11 @@
       feed: document.getElementById("activityFeed"),
       toggleFeed: document.getElementById("toggleFeed"),
       clearFeed: document.getElementById("clearFeed"),
-      satInfo: document.getElementById("satInfo")
+      satInfo: document.getElementById("satInfo"),
+      dbInfo: document.getElementById("dbInfo"),
+      dbBadge: document.getElementById("dbBadge"),
+      syncInfo: document.getElementById("syncInfo"),
+      syncNow: document.getElementById("syncNow")
     };
 
     /* ---------- Contador animado ---------- */
@@ -136,7 +140,7 @@
         icon: "refresh"
       }).then(function (yes) {
         if (!yes) return;
-        PRA.data.reset();
+        PRA.data.reset().then(function () { if (PRA.db.enabled) PRA.db.pull(); });
         PRA.toast("Se restauraron los datos de demostración precargados.", "success", "Datos restaurados");
         refresh();
       });
@@ -218,7 +222,8 @@
       if (diagnosing) return;
       diagnosing = true;
       el.runDiagnostic.disabled = true;
-      var items = Array.prototype.slice.call(el.statusList.querySelectorAll(".status-item"));
+      var items = Array.prototype.slice.call(el.statusList.querySelectorAll(".status-item")).filter(function (it) { return it.querySelector(".badge"); });
+      if (PRA.db.enabled) PRA.db.pull();
       items.forEach(function (item) {
         var b = item.querySelector(".badge");
         item.setAttribute("data-prev", b.textContent + "|" + b.className);
@@ -245,6 +250,42 @@
         }, 600 + i * 550);
       });
     });
+
+    /* ---------- Base de datos ---------- */
+    var DB_LABELS = {
+      online: ["Online", "badge-ok"],
+      connecting: ["Conectando", "badge-warn"],
+      offline: ["Sin conexión", "badge-danger"],
+      disabled: ["Desactivada", "badge-demo"]
+    };
+
+    function renderDb() {
+      var st = PRA.db.status();
+      var lbl = DB_LABELS[st] || DB_LABELS.connecting;
+      var item = el.dbBadge.closest(".status-item");
+      if (!item.classList.contains("is-checking")) {
+        el.dbBadge.textContent = lbl[0];
+        el.dbBadge.className = "badge " + lbl[1];
+      }
+      el.dbInfo.textContent = PRA.db.enabled ? "PostgreSQL · " + PRA.db.host.split(".")[0].slice(0, 8) + "…" : "solo localStorage";
+      var last = PRA.store.get("pra.lastSync", 0);
+      var pending = PRA.db.pending();
+      el.syncInfo.textContent = (last ? "última: " + U.timeAgo(last) : "sin sincronizar") + (pending ? " · " + pending + " pendiente(s)" : "");
+      el.syncNow.disabled = !PRA.db.enabled;
+    }
+
+    el.syncNow.addEventListener("click", function () {
+      el.syncNow.classList.add("is-loading");
+      PRA.db.pull().then(function (ok) {
+        el.syncNow.classList.remove("is-loading");
+        if (ok) PRA.toast("Datos sincronizados con la base de datos.", "success", "Sincronización");
+      });
+    });
+
+    document.addEventListener("pra:dbstatus", renderDb);
+    document.addEventListener("pra:synced", function () { refresh(); renderDb(); });
+    setInterval(function () { if (PRA.db.enabled && !document.hidden) PRA.db.pull(); }, 30000);
+    setInterval(renderDb, 15000);
 
     /* ---------- Panel de actividad ---------- */
     var LIVE_EVENTS = [
@@ -302,7 +343,7 @@
     });
 
     el.clearFeed.addEventListener("click", function () {
-      PRA.store.set("pra.activity", []);
+      PRA.data.clearActivity();
       el.feed.innerHTML = "";
       PRA.toast("Se limpió el panel de actividad.", "success", "Actividad");
     });
@@ -323,6 +364,7 @@
     }
 
     refresh();
+    renderDb();
     renderSession();
     setTimeout(tickResources, 300);
     setInterval(renderSession, 30000);

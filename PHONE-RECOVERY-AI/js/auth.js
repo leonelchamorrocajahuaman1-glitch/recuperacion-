@@ -565,7 +565,7 @@
     }
     function validatePass() {
       var v = pass.value;
-      if (!v) { setField(pass, false, "Introduce la clave de demostración."); return false; }
+      if (!v) { setField(pass, false, "Introduce la clave."); return false; }
       if (v.length < 6) { setField(pass, false, "La clave debe tener al menos 6 caracteres."); return false; }
       setField(pass, true);
       return true;
@@ -620,7 +620,7 @@
         addActivity("Intento de acceso rechazado (credenciales no reconocidas)", "danger");
         alertText.textContent = "Credenciales no reconocidas. Este sistema solo acepta las credenciales ficticias de demostración indicadas abajo. No introduzcas contraseñas reales.";
         alertBox.classList.add("show");
-        setField(pass, false, "Clave de demostración incorrecta.");
+        setField(pass, false, "Clave incorrecta.");
         pass.value = "";
         updateMeter();
         form.classList.remove("shake");

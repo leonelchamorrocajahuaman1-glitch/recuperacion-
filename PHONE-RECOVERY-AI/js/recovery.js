@@ -113,7 +113,7 @@
         return "";
       },
       demoKey: function (v) {
-        if (!v) return "Introduce la clave ficticia de prueba.";
+        if (!v) return "Introduce la clave.";
         if (!/^DEMO-\d{4,8}$/.test(v)) return "Formato requerido: DEMO- seguido de 4 a 8 dígitos (ej.: DEMO-1234).";
         return "";
       }
@@ -246,7 +246,7 @@
         touched.demoKey = false;
         updateSummary();
         saveDevice.checked = false;
-        PRA.toast("Datos de «" + dev.name + "» cargados. Introduce la clave ficticia para continuar.", "info", "Dispositivo registrado");
+        PRA.toast("Datos de «" + dev.name + "» cargados. Introduce la clave para continuar.", "info", "Dispositivo registrado");
         setTimeout(function () { f.demoKey.focus(); }, 400);
       } else {
         PRA.toast("El dispositivo solicitado ya no existe en el registro.", "warn");
@@ -294,7 +294,7 @@
         onCancel: function () {
           searchBtn.disabled = false;
           PRA.data.addActivity("Simulación cancelada por el operador", "warn");
-          PRA.toast("La simulación se canceló. Los datos del formulario se conservan (salvo la clave ficticia).", "warn", "Simulación cancelada");
+          PRA.toast("La simulación se canceló. Los datos del formulario se conservan (salvo la clave).", "warn", "Simulación cancelada");
           updateSummary();
           f.demoKey.focus();
         },

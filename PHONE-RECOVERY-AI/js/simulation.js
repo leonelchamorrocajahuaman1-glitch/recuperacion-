@@ -22,7 +22,7 @@
     {
       label: "Verificando datos ficticios",
       duration: 1700,
-      logs: ["Comprobando formato de IMEI (Luhn)… OK", "Validando dominio de correo de prueba… OK", "Clave ficticia verificada localmente · no almacenada"]
+      logs: ["Comprobando formato de IMEI (Luhn)… OK", "Validando dominio de correo de prueba… OK", "Clave verificada localmente · no almacenada"]
     },
     {
       label: "Consultando base de datos de demostración",
